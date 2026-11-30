@@ -527,6 +527,93 @@ body.pdfv-open { overflow:hidden; }
 .pdfv-page { background:#fff; border-radius:6px; box-shadow:0 6px 20px rgba(0,0,0,.45); max-width:100%; }
 .pdfv-msg { color:#b8c6da; font-size:.85rem; text-align:center; padding:20px 10px; }
 @media (max-width:340px){ .pdfv-title { display:none; } }
+/* ══════════════ TV-ANSICHT (?view=tv) ══════════════ */
+#tvPage{display:none}
+body.tv-mode{overflow:hidden;background:#071a3a}
+body.tv-mode > *:not(#tvPage):not(script){display:none!important}
+body.tv-mode #tvPage{display:flex}
+#tvPage{--tvn:#0C2A5B;--tvb:#17458F;--tvg:#F7A81B;--tvt:#eef3fb;--tvm:#9fb3d1;--tvl:rgba(255,255,255,.08);
+  position:fixed;inset:0;flex-direction:column;font-size:calc(min(100vw/96, 100vh/54));color:var(--tvt);
+  background:radial-gradient(120% 90% at 20% 0%,#123a7a 0%,#0a2554 45%,#061633 100%);font-family:'Poppins',Arial,sans-serif}
+.tv-top{flex:0 0 auto;display:flex;align-items:center;gap:1.4em;background:#fff;color:var(--tvn);padding:.7em 2em;border-bottom:.3em solid var(--tvg)}
+.tv-top img{height:2.6em;width:auto;display:block}
+.tv-ttl{display:flex;flex-direction:column;line-height:1.1}
+.tv-ttl b{font-size:1.9em;font-weight:800;color:var(--tvb)}
+.tv-ttl span{font-size:.85em;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#B7791F}
+.tv-phase{margin-left:auto;font-size:1.15em;font-weight:700;background:#EEF3FA;border:.1em solid #C9D7EC;border-radius:2em;padding:.35em 1.1em;white-space:nowrap}
+.tv-phase .tv-live{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:#dc2626;margin-right:.5em;animation:tvp 1.6s infinite}
+@keyframes tvp{50%{opacity:.25}}
+.tv-clock{font-size:1.7em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.tv-qr{display:flex;align-items:center;gap:.6em;font-size:.8em;font-weight:700;line-height:1.25;color:#374151}
+.tv-qr img{height:3.6em;width:3.6em;border-radius:.3em}
+.tv-main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:42fr 58fr;gap:1.6em;padding:1.4em 2em 1.2em}
+.tv-col{min-height:0;display:flex;flex-direction:column;gap:1.1em}
+.tv-h{font-size:1em;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--tvg);display:flex;justify-content:space-between;align-items:baseline}
+.tv-h small{font-size:.85em;letter-spacing:.05em;text-transform:none;color:var(--tvm);font-weight:600}
+.tv-card{background:rgba(255,255,255,.06);border:.08em solid rgba(255,255,255,.12);border-radius:1em;padding:1em 1.2em}
+.tv-now{display:flex;flex-direction:column;gap:.8em}
+.tv-team{display:grid;grid-template-columns:.9em 6.2em 1fr auto;align-items:center;gap:.8em;background:rgba(255,255,255,.07);border-radius:.8em;padding:.6em .9em;border-left:.35em solid var(--c)}
+.tv-team.tv-win{background:rgba(34,197,94,.18)}
+.tv-team.tv-lose{opacity:.55}
+.tv-dot{width:.9em;height:.9em;border-radius:50%;background:var(--c);box-shadow:0 0 0 .15em rgba(255,255,255,.35)}
+.tv-iron svg{width:6.2em;height:3.1em;display:block}
+.tv-nm{min-width:0;font-size:1.55em;font-weight:800;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tv-nm small{display:block;font-size:.55em;font-weight:600;color:var(--tvm)}
+.tv-val{font-size:2em;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tv-val.tv-empty{color:rgba(255,255,255,.3)}
+.tv-vs{text-align:center;font-size:.9em;font-weight:800;letter-spacing:.2em;color:var(--tvm);text-transform:uppercase}
+.tv-next{display:flex;flex-wrap:wrap;gap:.5em}
+.tv-chip{display:inline-flex;align-items:center;gap:.5em;font-size:1.15em;font-weight:700;background:rgba(255,255,255,.1);border-radius:2em;padding:.35em .9em;max-width:100%}
+.tv-chip i{width:.75em;height:.75em;border-radius:50%;flex:0 0 auto}
+.tv-chip em{font-style:normal;color:var(--tvg);font-weight:800;margin-right:.2em}
+.tv-msg{font-size:1.6em;font-weight:800;line-height:1.3}
+.tv-msg small{display:block;font-size:.6em;font-weight:600;color:var(--tvm);margin-top:.3em}
+.tv-rk{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:.35em}
+.tv-row{flex:1 1 0;min-height:0;max-height:4.2em;display:grid;grid-template-columns:2.6em 3.6em 1fr 5.6em 5.6em 6.6em;align-items:center;gap:.7em;background:rgba(255,255,255,.06);border-radius:.6em;padding:0 .9em;font-variant-numeric:tabular-nums}
+.tv-row.tv-hd{flex:0 0 auto;background:none;font-size:.8em;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tvm);padding-bottom:.1em}
+.tv-row.tv-p1{background:linear-gradient(90deg,rgba(247,168,27,.35),rgba(247,168,27,.08))}
+.tv-row.tv-p2{background:linear-gradient(90deg,rgba(203,213,225,.28),rgba(203,213,225,.06))}
+.tv-row.tv-p3{background:linear-gradient(90deg,rgba(180,83,9,.35),rgba(180,83,9,.08))}
+.tv-row.tv-cur{box-shadow:inset 0 0 0 .12em var(--tvg)}
+.tv-pos{font-size:1.4em;font-weight:800;text-align:center}
+.tv-logo{width:3.6em;height:2.4em;background:#fff;border-radius:.35em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tv-logo img{max-width:92%;max-height:88%;object-fit:contain;display:block}
+.tv-logo span{font-size:1.4em}
+.tv-tn{min-width:0;font-size:1.3em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-n{font-size:1.15em;text-align:right;color:#dbe5f5}
+.tv-s{font-size:1.4em;font-weight:800;text-align:right}
+.tv-cut{flex:0 0 auto;display:flex;align-items:center;gap:.8em;font-size:.85em;font-weight:700;color:var(--tvg);letter-spacing:.06em}
+.tv-cut::before,.tv-cut::after{content:"";flex:1;height:.1em;background:rgba(247,168,27,.5)}
+.tv-pages{display:flex;gap:.5em;justify-content:center}
+.tv-pages i{width:.6em;height:.6em;border-radius:50%;background:rgba(255,255,255,.25)}
+.tv-pages i.tv-on{background:var(--tvg)}
+.tv-br{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1.35fr 1.1fr 1fr 1fr;gap:.9em}
+.tv-brc{min-height:0;display:flex;flex-direction:column}
+.tv-brc h4{font-size:.85em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--tvm);text-align:center;margin-bottom:.4em}
+.tv-brc.tv-curr h4{color:var(--tvg)}
+.tv-brm{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-around;gap:.4em}
+.tv-m{background:rgba(255,255,255,.07);border-radius:.55em;overflow:hidden;border:.08em solid rgba(255,255,255,.1)}
+.tv-m.tv-live{border-color:var(--tvg);box-shadow:0 0 0 .1em var(--tvg)}
+.tv-m.tv-gold{background:rgba(247,168,27,.16)}
+.tv-m .tv-lb{font-size:.62em;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tvg);padding:.3em .7em 0}
+.tv-ms{display:grid;grid-template-columns:1fr auto;gap:.5em;align-items:center;padding:.22em .7em;font-size:.95em}
+.tv-ms span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tv-ms b{font-variant-numeric:tabular-nums;font-weight:800}
+.tv-ms.tv-w{background:rgba(34,197,94,.22)}
+.tv-ms.tv-l{opacity:.45}
+.tv-ms.tv-tbd span:first-child{color:var(--tvm);font-weight:600;font-style:italic}
+.tv-champ{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;text-align:center}
+.tv-champ .tv-k{font-size:1.6em;font-weight:800;letter-spacing:.25em;text-transform:uppercase;color:var(--tvg)}
+.tv-champ .tv-lg{width:16em;height:9em;background:#fff;border-radius:1em;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 .3em var(--tvg),0 1em 3em rgba(0,0,0,.4)}
+.tv-champ .tv-lg img{max-width:90%;max-height:85%;object-fit:contain}
+.tv-champ .tv-n2{font-size:4.2em;font-weight:800;line-height:1.05}
+.tv-pod{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center}
+.tv-pod span{font-size:1.5em;font-weight:700;background:rgba(255,255,255,.1);border-radius:2em;padding:.4em 1.2em}
+.tv-foot{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:.5em 2em;font-size:.85em;color:var(--tvm);border-top:.08em solid rgba(255,255,255,.08)}
+.tv-foot b{color:var(--tvg)}
+.tv-off{color:#fca5a5}
+@media (prefers-reduced-motion:reduce){.tv-phase .tv-live{animation:none}}
+
 </style>
 </head>
 <body class="admin-mode">
@@ -560,6 +647,7 @@ body.pdfv-open { overflow:hidden; }
   </div>
 </div>
 
+<div id="tvPage" aria-live="polite"></div>
 <!-- RESULTS -->
 <div id="resultsPage" class="page">
   <header class="rs-head">
@@ -875,7 +963,7 @@ function syncStart(){
   const c=syncConfig(); if(!c) return;
   fbEventSource=new EventSource(statePath(c.dbUrl));
   let errTimer=null;
-  function onSuccess(){ if(errTimer){ clearTimeout(errTimer); errTimer=null; } setStatus('connected'); }
+  function onSuccess(){ if(errTimer){ clearTimeout(errTimer); errTimer=null; } _tvLastOk=Date.now(); setStatus('connected'); }
   fbEventSource.addEventListener('put', e=>{ try{ const msg=JSON.parse(e.data); if(msg.path==='/' && msg.data) applyRemoteData(msg.data); onSuccess(); }catch(err){} });
   fbEventSource.addEventListener('patch', e=>{ try{ onSuccess(); fetch(statePath(c.dbUrl)).then(r=>r.json()).then(applyRemoteData).catch(()=>{}); }catch(err){} });
   fbEventSource.onerror=()=>{ if(!errTimer){ errTimer=setTimeout(()=>{ setStatus('error'); errTimer=null; },10000); } };
@@ -1477,6 +1565,103 @@ function updateRunChip(){
   chip.style.color=phase.done?'#6ee7b7':'#93c5fd';
 }
 
+// ══════════════ TV-ANSICHT (?view=tv): große Schrift, keine Bedienelemente ══════════════
+var _tvPage=0, _tvLastOk=Date.now();
+const TV_ROWS=12;
+function tvLogo(t,cls){
+  const src=photoCacheGet(t.id)||t.photo||t.photoThumb;
+  return `<div class="${cls||'tv-logo'}">${src?`<img src="${src}" alt="">`:`<span>${t.emoji||''}</span>`}</div>`;
+}
+function tvTeamRow(t,col,val,sub,cls){
+  return `<div class="tv-team ${cls||''}" style="--c:${col}"><i class="tv-dot"></i><div class="tv-iron">${ironSVG(t,col,'tv')}</div>
+    <div class="tv-nm">${esc(t.name)}${sub?`<small>${sub}</small>`:''}</div><div class="tv-val${val===null?' tv-empty':''}">${val!==null?ft(val):'—'}</div></div>`;
+}
+function tvRankVR(curIds){
+  const r=ranked(), qn=koSizeEff();
+  const pages=Math.max(1,Math.ceil(r.length/TV_ROWS)); if(_tvPage>=pages) _tvPage=0;
+  const from=_tvPage*TV_ROWS, part=r.slice(from,from+TV_ROWS);
+  let html=`<div class="tv-row tv-hd"><span>Pl.</span><span></span><span>Team</span><span style="text-align:right">Lauf 1</span><span style="text-align:right">Lauf 2</span><span style="text-align:right">Summe</span></div>`;
+  part.forEach((t,j)=>{
+    const rank=from+j+1, ok=tier(t)===0, r1=pt(t.run1), r2=pt(t.run2), s=sum(t);
+    const pos=ok&&rank<=3?['🥇','🥈','🥉'][rank-1]:rank;
+    html+=`<div class="tv-row${ok&&rank<=3?' tv-p'+rank:''}${curIds.has(t.id)?' tv-cur':''}"><span class="tv-pos">${pos}</span>${tvLogo(t)}<span class="tv-tn">${esc(t.name)}</span>
+      <span class="tv-n">${r1!==null?ft(r1):'—'}</span><span class="tv-n">${r2!==null?ft(r2):'—'}</span><span class="tv-s">${s!==null?ft(s):'—'}</span></div>`;
+    if(qn>0&&r.length>qn&&rank===qn&&j<part.length-1) html+=`<div class="tv-cut">↑ Top ${qn} ziehen in die K.-o.-Runde ein</div>`;
+  });
+  if(qn>0&&r.length>qn&&from+part.length===qn) html+=`<div class="tv-cut">↑ Top ${qn} ziehen in die K.-o.-Runde ein</div>`;
+  const dots=pages>1?`<div class="tv-pages">${Array.from({length:pages},(_,i)=>`<i class="${i===_tvPage?'tv-on':''}"></i>`).join('')}</div>`:'';
+  return `<div class="tv-h">Live-Ranking Vorrunde<small>Platz ${from+1}–${from+part.length} von ${r.length}</small></div><div class="tv-rk">${html}</div>${dots}`;
+}
+function tvBracket(K){
+  const cur=koCurrentRound(K), live=new Set(koNowPair(K).pair.filter(m=>m.w==null).map(m=>m.key));
+  const nm=id=>{ const t=id!=null?teamById(id):null; return t?esc(t.name):null; };
+  const card=(m,lb,gold)=>{
+    const side=(id,v,ph)=>{ const n=nm(id); const c=m.w!=null?(m.w===id?' tv-w':' tv-l'):''; return `<div class="tv-ms${c}${n?'':' tv-tbd'}"><span>${n||ph}</span><b>${v!==null?ft(v):''}</b></div>`; };
+    return `<div class="tv-m${live.has(m.key)?' tv-live':''}${gold?' tv-gold':''}">${lb?`<div class="tv-lb">${lb}</div>`:''}${side(m.a,m.da,m.pa||'offen')}${side(m.b,m.db,m.pb||'offen')}</div>`;
+  };
+  const cols=K.rounds.map(R=>{
+    let ms=R.matches.map(m=>card(m,R.n===1?'Finale':'',R.n===1)).join('');
+    if(R.n===1&&K.p3) ms=card(K.p3,'Spiel um Platz 3',false)+ms;
+    return `<div class="tv-brc${cur&&cur.r===R.r?' tv-curr':''}"><h4>${R.name}</h4><div class="tv-brm">${ms}</div></div>`;
+  }).join('');
+  return `<div class="tv-h">Turnierbaum<small>Top ${ko.size} · ein Wurf je Spiel, näher an der Markierung gewinnt</small></div><div class="tv-br">${cols}</div>`;
+}
+function tvNowVR(){
+  const h=vrHeat();
+  if(!h) return {phase:'Gleich geht’s los',now:`<div class="tv-card tv-msg">Gleich geht’s los!<small>Die Teams werden gerade eingetragen.</small></div>`,ids:new Set()};
+  if(h.done){ const qn=koSizeEff(); return {phase:'Vorrunde beendet',now:`<div class="tv-card tv-msg">Vorrunde beendet<small>Die besten ${qn} Teams ziehen in die K.-o.-Runde ein. Gleich geht es weiter.</small></div>`,ids:new Set()}; }
+  const ck=h.run==='run2'?'c2':'c1', runNo=h.run==='run2'?2:1;
+  const rows=h.grp.map((t,j)=>tvTeamRow(t,t[ck]||groupColor(j).h,pt(t[h.run]),runNo===2&&pt(t.run1)!==null?'Lauf 1: '+ft(pt(t.run1)):'')).join('');
+  const nx=h.next.length?`<div class="tv-h">Als Nächstes auf dem Eis</div><div class="tv-next">${h.next.map((t,j)=>`<span class="tv-chip"><i style="background:${t[ck]||groupColor(j).h}"></i>${esc(t.name)}</span>`).join('')}</div>`:'';
+  return {phase:`Vorrunde · Lauf ${runNo} · Gruppe ${h.g+1} von ${h.total}`,
+    now:`<div class="tv-h">Jetzt auf dem Eis<small>Gruppe ${h.g+1} · Lauf ${runNo}</small></div><div class="tv-now">${rows}</div>${nx}`,ids:new Set(h.grp.map(t=>t.id))};
+}
+function tvNowKO(K){
+  const {cur,pair,next}=koNowPair(K);
+  if(!cur||!pair.length) return {phase:'K.-o.-Runde',now:`<div class="tv-card tv-msg">Gleich geht es weiter</div>`};
+  const m=pair[0], seed=id=>ko.seeds.indexOf(id)+1;
+  const side=(id,v,c)=>{ const t=teamById(id)||{id:0,name:'?',emoji:'❔',color:'#64748b'}; return tvTeamRow(t,c.h,v,'Platz '+seed(id)+' der Vorrunde',m.w!=null?(m.w===id?'tv-win':'tv-lose'):''); };
+  const lab=koMatchLabel(m,K);
+  let nx='';
+  if(next.length){ const n=next[0]; nx=`<div class="tv-h">Als Nächstes</div><div class="tv-next"><span class="tv-chip"><em>${koMatchLabel(n,K)}</em>${n.ready?`${esc((teamById(n.a)||{}).name||'')} gegen ${esc((teamById(n.b)||{}).name||'')}`:''}</span></div>`; }
+  else if(cur.n>1) nx=`<div class="tv-h">Als Nächstes</div><div class="tv-next"><span class="tv-chip"><em>${K.rounds[cur.r+1].name}</em></span></div>`;
+  return {phase:`K.-o.-Runde · ${lab}`,now:`<div class="tv-h">Jetzt auf dem Eis<small>${lab}${m.tie?' · Stechen':''}</small></div><div class="tv-now">${side(m.a,m.da,KO_COLORS[0])}<div class="tv-vs">gegen</div>${side(m.b,m.db,KO_COLORS[1])}</div>${nx}`};
+}
+function tvChamp(K){
+  const fin=K.final, w=teamById(fin.w), st=koStandings(false);
+  const third=st.filter(x=>x.platz===3).map(x=>esc(x.t.name)).join(' & ');
+  return `<div class="tv-champ"><div class="tv-k">🏆 Cupsieger 2026 · Das goldene Bügeleisen</div>${w?tvLogo(w,'tv-lg'):''}<div class="tv-n2">${esc(w?w.name:'')}</div>
+    <div class="tv-pod"><span>🥈 ${esc((teamById(fin.l)||{}).name||'')}</span>${third?`<span>🥉 ${third}</span>`:''}<span>Finale ${ft(fin.da)} : ${ft(fin.db)}</span></div>
+    <div class="tv-pod" style="margin-top:.6em"><span style="background:var(--tvg);color:#0C2A5B">Danke! Der Erlös geht an die Kindersommerbühne 2027 in Riesa.</span></div></div>`;
+}
+function tvQrUrl(){ const base=(typeof getQrBaseUrl==='function'&&getQrBaseUrl())||'https://buegeleisencup.vercel.app'; return base+'?view=results'; }
+function renderTV(){
+  const el=document.getElementById('tvPage'); if(!el) return;
+  const K=ko?koRounds():null;
+  let phase, left='', right='', champ=false;
+  if(K&&K.final.w!=null){ champ=true; phase='Siegerehrung'; }
+  else if(K){ const n=tvNowKO(K); phase=n.phase; left=n.now; right=tvBracket(K); }
+  else { const n=tvNowVR(); phase=n.phase; left=n.now; right=teams.length?tvRankVR(n.ids):''; }
+  const rc=(typeof RC_LOGO!=='undefined')?RC_LOGO:'', cl=(typeof CLUB_LOGO!=='undefined')?CLUB_LOGO:'';
+  const qr=`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(tvQrUrl())}&format=svg&ecc=L&margin=1`;
+  const stale=Date.now()-_tvLastOk>90000;
+  el.innerHTML=`<div class="tv-top">${rc?`<img src="${rc}" alt="Rotary">`:''}<div class="tv-ttl"><span>5. Rotary on Ice · Eisbahn am Rathausplatz</span><b>Bügeleisencup 2026</b></div>
+      <div class="tv-phase"><i class="tv-live"></i>${esc(phase)}</div><div class="tv-qr"><img src="${qr}" alt=""><span>Live auf<br>dem Handy</span></div><div class="tv-clock" id="tvClock"></div>${cl?`<img src="${cl}" alt="Rotary Club Riesa-Elbland">`:''}</div>
+    <div class="tv-main">${champ?tvChamp(K):`<div class="tv-col">${left}</div><div class="tv-col">${right}</div>`}</div>
+    <div class="tv-foot"><span>Jeder Wurf hilft: Der Erlös geht an die <b>Kindersommerbühne 2027</b> in Riesa.</span><span class="${stale?'tv-off':''}">${stale?'⚠ Verbindung wird wiederhergestellt …':'Live · '+teams.length+' Teams'}</span></div>`;
+  tvClock();
+}
+function tvClock(){ const c=document.getElementById('tvClock'); if(c){ const d=new Date(); c.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); } }
+function tvStart(){
+  document.body.classList.add('tv-mode');
+  renderTV();
+  window.addEventListener('load',renderTV);
+  setInterval(tvClock,15000);
+  setInterval(()=>{ if(!ko){ _tvPage++; renderTV(); } },10000);   // Rangliste blättert alle 10 s weiter
+  // Sicherheitsnetz: jede Minute den Spielstand direkt holen, falls der Live-Stream hängt
+  setInterval(()=>{ if(!syncReady()) return; fetch(statePath(syncConfig().dbUrl)).then(r=>r.ok?r.json():null).then(d=>{ if(d){ _tvLastOk=Date.now(); applyRemoteData(d); renderTV(); } }).catch(()=>{}); },60000);
+}
+
 // ── RESULTS ──
 function laneHTML(title,label,sides){
   return `<div class="now-lane"><div class="now-lane-h"><span>${title}</span><span>${label||''}</span></div>${
@@ -1561,6 +1746,7 @@ function koRankHTML(){
   }).join('');
 }
 function renderResults(){
+  if(isTV){ renderTV(); return; }
   updateRunChip();
   const K=ko?koRounds():null, finalDone=!!(K&&K.final.w!=null);
   const urkundeBtn=document.getElementById('urkundeBtn');
@@ -1720,8 +1906,13 @@ function ironSVG(t,col,uid){
 load();
 
 const urlParams=new URLSearchParams(window.location.search);
-const isResultsView=urlParams.get('view')==='results';
-if(isResultsView){
+const isTV=urlParams.get('view')==='tv';
+const isResultsView=urlParams.get('view')==='results'||isTV;
+if(isTV){
+  document.getElementById('adminPage').classList.remove('active');
+  document.getElementById('resultsPage').classList.add('active');
+  tvStart();
+} else if(isResultsView){
   document.body.classList.add('results-mode');
   document.querySelector('.tabs').style.display='none';
   document.getElementById('adminPage').classList.remove('active');
