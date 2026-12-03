@@ -537,7 +537,7 @@ body.pdfv-open { overflow:hidden; }
 /* ══════════════ TV-ANSICHT (?view=tv) ══════════════ */
 #tvPage{display:none}
 body.tv-mode{overflow:hidden;background:#071a3a}
-body.tv-mode > *:not(#tvPage):not(script){display:none!important}
+body.tv-mode > *:not(#tvPage):not(script):not(#tvAwake){display:none!important}
 body.tv-mode #tvPage{display:flex}
 #tvPage{--tvn:#0C2A5B;--tvb:#17458F;--tvg:#F7A81B;--tvt:#eef3fb;--tvm:#9fb3d1;--tvl:rgba(255,255,255,.08);
   position:fixed;inset:0;flex-direction:column;font-size:calc(min(100vw/96, 100vh/54));color:var(--tvt);
@@ -972,7 +972,7 @@ function syncStart(){
   fbEventSource=new EventSource(statePath(c.dbUrl));
   let errTimer=null;
   function onSuccess(){ if(errTimer){ clearTimeout(errTimer); errTimer=null; } _tvLastOk=Date.now(); setStatus('connected'); }
-  fbEventSource.addEventListener('put', e=>{ try{ const msg=JSON.parse(e.data); if(msg.path==='/' && msg.data) applyRemoteData(msg.data); onSuccess(); }catch(err){} });
+  fbEventSource.addEventListener('put', e=>{ try{ const msg=JSON.parse(e.data); if(msg.path==='/'){ if(msg.data) applyRemoteData(msg.data); } else { fetch(statePath(c.dbUrl)).then(r=>r.json()).then(applyRemoteData).catch(()=>{}); } onSuccess(); }catch(err){} });
   fbEventSource.addEventListener('patch', e=>{ try{ onSuccess(); fetch(statePath(c.dbUrl)).then(r=>r.json()).then(applyRemoteData).catch(()=>{}); }catch(err){} });
   fbEventSource.onerror=()=>{ if(!errTimer){ errTimer=setTimeout(()=>{ setStatus('error'); errTimer=null; },10000); } };
 }
@@ -1693,6 +1693,9 @@ function tvChamp(K){
 }
 function tvQrUrl(){ const base=(typeof getQrBaseUrl==='function'&&getQrBaseUrl())||'https://buegeleisencup.vercel.app'; return base+'?view=results'; }
 function renderTV(){
+  try{ _renderTV(); }catch(e){ console.error('TV',e); const el=document.getElementById('tvPage'); if(el&&!el.innerHTML) el.innerHTML='<div class="tv-main"><div class="tv-card tv-msg">Einen Moment …</div></div>'; }
+}
+function _renderTV(){
   const el=document.getElementById('tvPage'); if(!el) return;
   const K=ko?koRounds():null;
   let phase, left='', right='', champ=false;
@@ -1705,18 +1708,38 @@ function renderTV(){
   el.innerHTML=`<div class="tv-top">${rc?`<img src="${rc}" alt="Rotary">`:''}<div class="tv-ttl"><span>5. Rotary on Ice · Eisbahn am Rathausplatz</span><b>Bügeleisencup 2026</b></div>
       <div class="tv-phase"><i class="tv-live"></i>${esc(phase)}</div><div class="tv-qr"><img src="${qr}" alt=""><span>Live auf<br>dem Handy</span></div><div class="tv-clock" id="tvClock"></div>${cl?`<img src="${cl}" alt="Rotary Club Riesa-Elbland">`:''}</div>
     <div class="tv-main">${champ?tvChamp(K):`<div class="tv-col">${left}</div><div class="tv-col">${right}</div>`}</div>
-    <div class="tv-foot"><span>Jeder Wurf hilft: Der Erlös geht an die <b>Kindersommerbühne 2027</b> in Riesa.</span><span class="${stale?'tv-off':''}">${stale?'⚠ Verbindung wird wiederhergestellt …':'Live · '+teams.length+' Teams'}</span></div>`;
+    <div class="tv-foot"><span>Jeder Wurf hilft: Der Erlös geht an die <b>Kindersommerbühne 2027</b> in Riesa.</span><span class="${stale?'tv-off':''}">${stale?'⚠ Verbindung wird wiederhergestellt …':'Live · '+teams.length+' Teams'} · Stand ${new Date(_tvLastOk).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span></div>`;
   tvClock();
 }
 function tvClock(){ const c=document.getElementById('tvClock'); if(c){ const d=new Date(); c.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); } }
+
+// Bildschirm wach halten: Wake-Lock, dazu ein winziges stummes Video in Dauerschleife als Rückfall
+var _tvWake=null;
+async function tvKeepAwake(){
+  try{ if('wakeLock' in navigator && !_tvWake && !document.hidden){ _tvWake=await navigator.wakeLock.request('screen'); _tvWake.addEventListener('release',()=>{ _tvWake=null; }); } }catch(e){}
+  let v=document.getElementById('tvAwake');
+  if(!v){ v=document.createElement('video'); v.id='tvAwake'; v.muted=true; v.loop=true; v.setAttribute('playsinline',''); v.setAttribute('muted','');
+    v.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:1';
+    v.src='data:video/mp4;base64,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IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTMgYl9weXJhbWlkPTIgYl9hZGFwdD0xIGJfYmlhcz0wIGRpcmVjdD0xIHdlaWdodGI9MSBvcGVuX2dvcD0wIHdlaWdodHA9MSBrZXlpbnQ9MjUwIGtleWludF9taW49MSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTEwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMjAAgAAAABNliIQAF85/7P/CVf/Y9kSiv//xARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAJQZohGIL5z/7wARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAc='; document.body.appendChild(v); }
+  try{ const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){}
+}
 function tvStart(){
   document.body.classList.add('tv-mode');
+  tvKeepAwake(); setInterval(tvKeepAwake,60000);
+  ['keydown','pointerdown','click'].forEach(ev=>document.addEventListener(ev,tvKeepAwake,{passive:true}));
   renderTV();
   window.addEventListener('load',renderTV);
   setInterval(tvClock,15000);
   setInterval(()=>{ if(!ko){ _tvPage++; renderTV(); } },10000);   // Rangliste blättert alle 10 s weiter
   // Sicherheitsnetz: jede Minute den Spielstand direkt holen, falls der Live-Stream hängt
-  setInterval(()=>{ if(!syncReady()) return; fetch(statePath(syncConfig().dbUrl)).then(r=>r.ok?r.json():null).then(d=>{ if(d){ _tvLastOk=Date.now(); applyRemoteData(d); renderTV(); } }).catch(()=>{}); },60000);
+  const poll=()=>{ if(!syncReady()) return; fetch(statePath(syncConfig().dbUrl)+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{ if(d){ _tvLastOk=Date.now(); applyRemoteData(d); renderTV(); } }).catch(()=>{}); };
+  poll(); setInterval(poll,15000);
+  // Live-Stream regelmäßig neu aufbauen (Fire TV/Silk hält Verbindungen nicht immer zuverlässig offen)
+  setInterval(()=>{ try{ syncStart(); }catch(e){} },10*60000);
+  // Seite wird wieder sichtbar (z. B. nach Bildschirmschoner): sofort neu laden
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ poll(); tvKeepAwake(); try{ syncStart(); }catch(e){} } });
+  // Läuft länger als 3 Minuten nichts, Seite komplett neu laden
+  setInterval(()=>{ if(Date.now()-_tvLastOk>180000) location.reload(); },60000);
 }
 
 // ── RESULTS ──
