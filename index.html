@@ -527,6 +527,13 @@ body.pdfv-open { overflow:hidden; }
 .pdfv-page { background:#fff; border-radius:6px; box-shadow:0 6px 20px rgba(0,0,0,.45); max-width:100%; }
 .pdfv-msg { color:#b8c6da; font-size:.85rem; text-align:center; padding:20px 10px; }
 @media (max-width:340px){ .pdfv-title { display:none; } }
+
+#restoreBanner{position:sticky;top:0;z-index:999;padding:10px 12px;background:#7c2d12}
+#restoreBanner .rb-box{max-width:1100px;margin:0 auto;color:#fff;font-size:.9rem;line-height:1.45;display:flex;flex-direction:column;gap:4px}
+#restoreBanner .rb-t{font-weight:800;font-size:1rem}
+#restoreBanner .rb-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#restoreBanner button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;font:inherit}
+#restoreBanner .rb-go{background:#F7A81B;border-color:#F7A81B;color:#0C2A5B}
 /* ══════════════ TV-ANSICHT (?view=tv) ══════════════ */
 #tvPage{display:none}
 body.tv-mode{overflow:hidden;background:#071a3a}
@@ -936,6 +943,7 @@ async function fetchMissingLogos(){
 
 function applyRemoteData(data){
   if(!data) return;
+  if(!isResultsView&&!_remoteKnown){ _remoteKnown=true; _pushPending=false; }
   let rawTeams=data.teams;
   if(!rawTeams) return;
   if(!Array.isArray(rawTeams)) rawTeams=Object.values(rawTeams).filter(Boolean);
@@ -969,13 +977,61 @@ function syncStart(){
   fbEventSource.onerror=()=>{ if(!errTimer){ errTimer=setTimeout(()=>{ setStatus('error'); errTimer=null; },10000); } };
 }
 
+
+// ── Schutz & Wiederherstellung ──
+var _localSnap=null, _remoteKnown=false, _pushPending=false;
+function stateScore(d){
+  if(!d||!d.teams) return {teams:0,runs:0,ko:0};
+  const T=Array.isArray(d.teams)?d.teams:Object.values(d.teams||{});
+  let runs=0; T.forEach(t=>{ if(t&&pt(t.run1)!==null) runs++; if(t&&pt(t.run2)!==null) runs++; });
+  const res=d.ko&&d.ko.res?Object.values(d.ko.res).filter(m=>m&&pt(m.da)!==null&&pt(m.db)!==null).length:0;
+  return {teams:T.filter(Boolean).length,runs,ko:res};
+}
+function isDemoState(d){ const T=d&&d.teams?(Array.isArray(d.teams)?d.teams:Object.values(d.teams)):[]; return T.length===3&&T.some(t=>t&&t.name==='Die Glättkeile'); }
+function checkLocalRestore(remote){
+  if(isResultsView||!_localSnap) return;
+  const L=stateScore(_localSnap), R=stateScore(remote);
+  if(isDemoState(_localSnap)) return;
+  const core=x=>canon({teams:(x&&x.teams||[]).map(t=>({id:t.id,name:t.name,run1:t.run1||'',run2:t.run2||''})),ko:x&&x.ko||null});
+  if(remote&&remote.teams&&core(_localSnap)===core(remote)) return;
+  const richer=L.teams>R.teams||L.runs>R.runs||L.ko>R.ko||isDemoState(remote);
+  if(!richer) return;
+  showRestoreBanner(L,R,isDemoState(remote));
+}
+function showRestoreBanner(L,R,demo){
+  let el=document.getElementById('restoreBanner');
+  if(!el){ el=document.createElement('div'); el.id='restoreBanner'; document.body.prepend(el); }
+  const f=x=>`${x.teams} Teams · ${x.runs} Vorrunden-Würfe · ${x.ko} K.-o.-Spiele`;
+  el.innerHTML=`<div class="rb-box"><div class="rb-t">⚠ Auf diesem Gerät ist ein umfangreicherer Spielstand gespeichert als online</div>
+    <div class="rb-r"><b>Dieses Gerät:</b> ${f(L)}</div><div class="rb-r"><b>Online:</b> ${f(R)}${demo?' (nur Beispieldaten)':''}</div>
+    <div class="rb-a"><button class="rb-go" onclick="restoreLocal()">Diesen Stand wiederherstellen</button>
+    <button onclick="downloadBackup()">Sicherung herunterladen</button><button class="rb-x" onclick="document.getElementById('restoreBanner').remove()">Ignorieren</button></div></div>`;
+}
+async function restoreLocal(){
+  const d=_localSnap; if(!d) return;
+  teams=d.teams.map(t=>{ const {photoThumb,...r}=t; return r; }); nextId=d.nextId||Math.max(0,...teams.map(t=>t.id||0))+1; koSize=d.koSize||null; ko=normKo(d.ko);
+  loadPhotosFromLocal();
+  _remoteKnown=true; save(); await syncPush();
+  // Logos, die online fehlen, wieder hochladen
+  for(const t of teams){ if(t.photo){ try{ await pushLogo(t); }catch(e){} } }
+  save();
+  const el=document.getElementById('restoreBanner'); if(el) el.innerHTML='<div class="rb-box"><div class="rb-t">✓ Spielstand wiederhergestellt – die Ergebnisseite zeigt wieder alle Ergebnisse.</div></div>';
+  setTimeout(()=>{ const e=document.getElementById('restoreBanner'); if(e) e.remove(); },6000);
+  renderAdmin();
+}
+function downloadBackup(){
+  const d=_localSnap||statePayload();
+  const blob=new Blob([JSON.stringify(d,null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Buegeleisencup-2026-Sicherung.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+
 let _saveDebounce=null;
 function save(){
   // Spielstand ohne Bilder lokal speichern; Logos separat
   const data={ teams:teams.map(t=>{ const {photo,photoThumb,...rest}=t; return rest; }), nextId, koSize, ko };
   try{ localStorage.setItem('iron26', JSON.stringify(data)); }catch(e){}
   savePhotosLocally();
-  if(syncReady()) syncPush();
+  if(syncReady()){ if(_remoteKnown||isResultsView) syncPush(); else _pushPending=true; }
 }
 // Logo eines Teams wurde neu gesetzt: Version erhöhen, Logo einmalig hochladen, Stand pushen
 async function logoChanged(t){
@@ -998,6 +1054,7 @@ async function migrateLogos(){
 function load(){
   try{
     const d=JSON.parse(localStorage.getItem('iron26')||'null');
+    if(d && d.teams && d.teams.length) _localSnap=JSON.parse(JSON.stringify(d));
     if(d && d.teams){ teams=d.teams.map(t=>{ const {photoThumb,...r}=t; return r; }); nextId=d.nextId||1; koSize=d.koSize||null; ko=normKo(d.ko); }
   }catch(e){}
   loadPhotosFromLocal();
@@ -1925,7 +1982,9 @@ if(isTV){
     if(!isResultsView){
       try{
         const db=syncConfig().dbUrl;
-        const r=await fetch(statePath(db)); const d=r.ok?await r.json():null;
+        const r=await fetch(statePath(db)); if(!r.ok) throw new Error('HTTP '+r.status); const d=await r.json();
+        _remoteKnown=true;
+        checkLocalRestore(d);
         if(!d||!d.teams){
           await syncPush();
           // Altbestand aus früherer Version (Daten direkt unter /buegeleisencup) aufräumen
